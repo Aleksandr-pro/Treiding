@@ -112,6 +112,9 @@ export default function Home() {
               <Link href="/course" className="btn btn-ghost btn-lg">
                 Программа курса
               </Link>
+              <a href="/mie/MIE.html" className="btn btn-ghost btn-lg">
+                MIE · терминал
+              </a>
             </div>
             <div className="hero-stats">
               <div className="stat">

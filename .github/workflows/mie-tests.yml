@@ -1,0 +1,27 @@
+name: MIE tests
+
+on:
+  push:
+    branches:
+      - main
+      - 'arena/**'
+    paths:
+      - 'public/mie/**'
+      - 'mie/**'
+      - '.github/workflows/mie-tests.yml'
+  pull_request:
+    paths:
+      - 'public/mie/**'
+      - 'mie/**'
+      - '.github/workflows/mie-tests.yml'
+
+jobs:
+  engine:
+    name: Ядро MIE (Node, без зависимостей)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node mie/tests/engine.test.mjs
