@@ -30,6 +30,7 @@ export default function Footer() {
           </div>
           <div>
             <h4>Разделы</h4>
+            <a href="/mie/MIE.html">MIE · терминал v0.2</a>
             <Link href="/#author">Автор курса</Link>
             <Link href="/#pricing">Тарифы</Link>
             <Link href="/#faq">Частые вопросы</Link>
