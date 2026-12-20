@@ -49,7 +49,9 @@ jobs:
         run: |
           set -o pipefail
           if ! gradle --no-daemon --console=plain --stacktrace :app:assembleDebug 2>&1 | tee build.log; then
-            details="$(tail -c 5000 build.log | tr '\n' ' ')"
+            details="$(grep -E '^(FAILURE:|[*] What went wrong:|Execution failed for task|e: |w: |Caused by:)|^> (Could not|Task |.*error)|^.*[.]kt:[0-9]+:' build.log | tail -n 80)"
+            if [[ -z "$details" ]]; then details="$(tail -n 40 build.log)"; fi
+            details="$(printf '%s' "$details" | tr '\n' ' ')"
             details="${details//'%'/'%25'}"
             details="${details//$'\r'/'%0D'}"
             details="${details//$'\n'/'%0A'}"
