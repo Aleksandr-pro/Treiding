@@ -1,5 +1,7 @@
 package com.vector.terminal
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -91,6 +93,7 @@ private val CanvasBg = Color(0xFFF3F6FB)
 private val Border = Color(0xFFE7EBF2)
 private val ALLOWED_STEPS = setOf(12, 24, 48)
 private val ALLOWED_POLL_SECONDS = setOf(3, 5, 10, 30)
+private const val OLYMPTRADE_URL = "https://olymptrade.com/"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -125,6 +128,7 @@ private fun VectorApp() {
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var logs by remember { mutableStateOf(readLogs(preferences.getString("history", "[]") ?: "[]")) }
+    var platformOpenError by remember { mutableStateOf(false) }
 
     val interval = MarketInterval.entries.firstOrNull { it.apiValue == intervalName } ?: MarketInterval.FIFTEEN_MINUTES
     val isLive = snapshot?.live == true && error == null && !loading
@@ -293,7 +297,26 @@ private fun VectorApp() {
                         },
                         isLive,
                     )
-                    ConnectionRow("Olymptrade", "Не подключён · ордера не отправляются", false)
+                    ConnectionRow("Olymptrade", "Ручное исполнение · Vector не подключён к счёту", false)
+                    Text(
+                        "Vector не запрашивает пароль и не размещает сделки. Аналитика — только справочная: направление, сумма и срок выбираются и подтверждаются вручную на платформе.",
+                        color = Muted,
+                        fontSize = 11.sp,
+                    )
+                    Button(
+                        onClick = {
+                            platformOpenError = runCatching {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(OLYMPTRADE_URL)))
+                            }.isFailure
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Text("Открыть Olymptrade")
+                    }
+                    if (platformOpenError) {
+                        Text("Не удалось открыть платформу. Проверьте подключение и наличие браузера.", color = Red, fontSize = 11.sp)
+                    }
                 }
             }
             item {

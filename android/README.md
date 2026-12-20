@@ -9,7 +9,7 @@ Built with Kotlin and Jetpack Compose; this is not a WebView wrapper.
 - RSI, MACD and EMA indicators plus the prototype's 10,000-path Monte Carlo calculation.
 - Public Binance Spot candles/trades (no API key); bundled historical snapshots are used offline.
 - Local preferences and analysis history; optional on-device auto-analysis logging.
-- No broker account connection and no order placement. Olymptrade integration is not present.
+- Olymptrade is an external manual handoff only: Vector opens the official site, does not request/store login data, connect an account, choose order parameters, or place trades. No public broker API or supported order channel is implemented.
 
 The bundled JSON snapshots are the prototype's original files. They may be old; the UI labels them as archived rather than live.
 
