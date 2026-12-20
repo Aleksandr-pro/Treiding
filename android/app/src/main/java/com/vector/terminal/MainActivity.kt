@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -453,7 +452,7 @@ private fun IndicatorRow(name: String, value: Double, label: String, direction: 
         }
         Text(formatPrice(value, if (symbol == "SOL") 3 else 2), color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
-    androidx.compose.foundation.layout.HorizontalDivider(color = Border, thickness = 1.dp)
+    androidx.compose.material3.HorizontalDivider(color = Border, thickness = 1.dp)
 }
 
 @Composable
@@ -499,7 +498,7 @@ private fun HistoryDialog(logs: List<AnalysisLog>, onClear: () -> Unit, onClose:
                         Text("${entry.symbol}/USDT · ${entry.interval} · ${formatPrice(entry.price)}", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Ink)
                         Text("${utcDateTime(entry.time)} · ${entry.steps} свечей · рост ${formatPercent(entry.upPercent)}%", color = Muted, fontSize = 11.sp)
                     }
-                    androidx.compose.foundation.layout.HorizontalDivider(color = Border)
+                    androidx.compose.material3.HorizontalDivider(color = Border)
                 }
             }
         },
