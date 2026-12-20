@@ -1,0 +1,11 @@
+{
+  "domain": "stack",
+  "stack": "jetpack-compose",
+  "query": "Jetpack Compose native finance dashboard accessibility charts",
+  "file": "stacks/jetpack-compose.csv",
+  "count": 0,
+  "results": [],
+  "suggestions": [
+    "accessible"
+  ]
+}
