@@ -45,7 +45,17 @@ jobs:
           gradle-version: '8.10.2'
       - name: Assemble debug APK
         working-directory: android
-        run: gradle --no-daemon :app:assembleDebug
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! gradle --no-daemon --console=plain --stacktrace :app:assembleDebug 2>&1 | tee build.log; then
+            details="$(tail -c 5000 build.log | tr '\n' ' ')"
+            details="${details//'%'/'%25'}"
+            details="${details//$'\r'/'%0D'}"
+            details="${details//$'\n'/'%0A'}"
+            echo "::error title=Gradle build failed::$details"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: vector-debug-apk
