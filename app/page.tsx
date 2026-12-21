@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import TerminalShell from "@/components/TerminalShell";
 
 type Asset = "BTC" | "ETH" | "SOL";
 type Interval = "1m" | "5m" | "15m" | "1h" | "4h";
@@ -159,7 +160,6 @@ export default function Home() {
   const [calculating, setCalculating] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
-  const [clock, setClock] = useState(new Date());
   const workerRef = useRef<Worker | null>(null);
   const requestId = useRef(0);
   const active = useRef(true);
@@ -177,8 +177,7 @@ export default function Home() {
     worker.onerror = () => {
       if (active.current) { setCalculating(false); setError("The local research worker could not complete this analysis."); }
     };
-    const timer = window.setInterval(() => setClock(new Date()), 1000);
-    return () => { active.current = false; worker.terminate(); workerRef.current = null; window.clearInterval(timer); };
+    return () => { active.current = false; worker.terminate(); workerRef.current = null; };
   }, []);
 
   const runAnalysis = useCallback((candles: Candle[], steps: number) => {
@@ -234,27 +233,7 @@ export default function Home() {
   const updateTime = useMemo(() => market?.fetchedAt ? new Date(market.fetchedAt).toLocaleTimeString("en-GB", { timeZone: "UTC" }) : "—", [market?.fetchedAt]);
 
   return (
-    <div className="terminal-shell">
-      <aside className="sidebar">
-        <a href="#overview" className="brand-mark" aria-label="Quantum Market Engine home"><span className="brand-glyph"><i/><i/><i/><i/></span><span className="brand-text">Q<span>·</span>ME</span></a>
-        <div className="sidebar-divider"/>
-        <div className="nav-caption">WORKSPACE</div>
-        <nav className="side-nav" aria-label="Main navigation">
-          <a className="nav-item active" href="#overview"><Icon name="grid"/><span>Overview</span><b>01</b></a>
-          <a className="nav-item" href="#market"><Icon name="chart"/><span>Market data</span></a>
-          <a className="nav-item" href="#timeframes"><Icon name="layers"/><span>Timeframes</span></a>
-          <a className="nav-item" href="#simulation"><Icon name="flask"/><span>Simulation lab</span></a>
-        </nav>
-        <div className="nav-caption models-caption">RESEARCH</div>
-        <nav className="side-nav"><a className="nav-item" href="#methodology"><Icon name="database"/><span>Methodology</span></a></nav>
-        <div className="sidebar-spacer"/>
-        <div className="sidebar-status"><span className="status-dot"/><div><strong>LOCAL ANALYSIS</strong><span>No orders · No accounts</span></div></div>
-        <div className="sidebar-version">QME / RESEARCH BUILD 01.0</div>
-      </aside>
-
-      <main className="main-content" id="overview">
-        <header className="topbar"><div className="breadcrumb"><span>RESEARCH TERMINAL</span><span className="crumb-slash">/</span><strong>MARKET OVERVIEW</strong></div><div className="topbar-right"><span className="utc-clock">UTC <b>{clock.toLocaleTimeString("en-GB", { timeZone: "UTC" })}</b></span><span className={`provider-badge ${isArchive ? "archive" : ""}`}><i/>{isArchive ? "ARCHIVE" : market ? "BINANCE SPOT" : "CONNECTING"}</span><button className={`icon-button ${refreshing ? "spinning" : ""}`} onClick={() => void refresh(true)} aria-label="Refresh market data" title="Refresh market data"><Icon name="refresh"/></button></div></header>
-
+    <TerminalShell active="overview" source={market?.source ?? "unknown"} updatedAt={updateTime} onRefresh={() => void refresh(true)} refreshing={refreshing}>
         <section className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line"/>QUANTITATIVE RESEARCH TERMINAL</div><h1>Market <span>overview</span></h1><p>Price behaviour, historical analogues &amp; probabilistic scenarios.</p></div><div className="data-stamp"><span>LAST DATA UPDATE</span><strong>{updateTime} <small>UTC</small></strong><span className="stamp-source">{isArchive ? "ARCHIVED SAMPLE" : "PUBLIC EXCHANGE FEED"}</span></div></section>
 
         <section className="instrument-bar" id="market" aria-label="Market instrument controls"><div className="instrument-label"><span>INSTRUMENT</span><b>SPOT / USDT</b></div><div className="asset-switch" role="group" aria-label="Select asset">{ASSETS.map((item) => <button key={item} className={asset === item ? "selected" : ""} onClick={() => setAsset(item)}>{item}<small>/USDT</small></button>)}</div><div className="instrument-separator"/><div className="timeframe-control"><span>INTERVAL</span><div>{INTERVALS.map((item) => <button key={item} className={interval === item ? "selected" : ""} onClick={() => setInterval(item)}>{item}</button>)}</div></div><button className="refresh-button" onClick={() => void refresh(true)} disabled={loading}><Icon name="refresh" size={15}/><span>{loading ? "Loading" : "Refresh"}</span></button></section>
@@ -281,8 +260,6 @@ export default function Home() {
         <section className="analog-row"><article className="panel analog-panel"><div className="panel-heading compact-heading"><div><div className="section-kicker">HISTORICAL PATTERN SEARCH</div><h2>Closest analogues <span className="small-muted">· past-only matches</span></h2></div><span className="analog-count">{forecast?.analogs.count ?? 0} MATCHES</span></div><div className="analog-stats"><div><span>SIMILARITY WINDOW</span><strong>20 bars</strong></div><div><span>NON-OVERLAPPING MATCHES</span><strong>{forecast?.analogs.count ?? "—"}</strong></div><div><span>FORWARD UP FREQUENCY</span><strong className={forecast?.analogs.upShare != null ? (forecast.analogs.upShare >= 50 ? "positive" : "negative") : ""}>{forecast?.analogs.upShare != null ? `${forecast.analogs.upShare.toFixed(1)}%` : "—"}</strong></div><div><span>MEAN FORWARD RETURN</span><strong className={(forecast?.analogs.meanForwardPercent ?? 0) >= 0 ? "positive" : "negative"}>{forecast?.analogs.meanForwardPercent != null ? signed(forecast.analogs.meanForwardPercent) : "—"}</strong></div><div><span>NEAREST NORMALIZED RMSE</span><strong>{forecast?.analogs.nearestRmse != null ? forecast.analogs.nearestRmse.toFixed(3) : "—"}</strong></div></div><div className="analogue-note"><span className="note-icon">i</span><span>Past patterns are not independent market evidence and do not predict future outcomes. Historical analogues are searched only before the current window.</span></div></article></section>
 
         <section className="methodology-panel" id="methodology"><div className="method-icon"><Icon name="shield" size={18}/></div><div className="method-copy"><strong>HOW TO READ THIS TERMINAL</strong><span>100,000 seeded historical block-bootstrap paths, sampled from OHLC returns. Bands show simulated quantiles—not confidence intervals, fair value, or a price target. Frequencies describe this model only; they are not calibrated probabilities of future market events.</span></div><div className="method-chip"><span>METHOD</span><b>{forecast?.method ?? "Historical block bootstrap"}</b></div></section>
-        <footer className="terminal-footer"><span>QUANTUM MARKET ENGINE <i>·</i> RESEARCH PROTOTYPE</span><span>NO EXECUTION <i>·</i> NO FINANCIAL ADVICE</span><span>DATA AS OF {updateTime} UTC</span></footer>
-      </main>
-    </div>
+    </TerminalShell>
   );
 }

@@ -1,27 +1,33 @@
-# Treiding
+# QUANTUM MARKET ENGINE
 
-В репозитории четыре отдельных проекта:
+QUANTUM MARKET ENGINE is the primary web application in this repository: a quantitative research terminal for public spot-market candles, descriptive technical analysis, historical analogues, and reproducible bootstrap scenario experiments. It is not a broker or trade-execution system.
 
-1. **QUANTUM MARKET ENGINE** — исследовательский веб-терминал на Next.js 15 / React 19 (`app/`, `public/quantum-worker.js`). На главной странице отображаются спотовые свечи BTC, ETH и SOL из публичного Binance API; при недоступности сети для поддерживаемых интервалов используются явно помеченные архивные снимки. В браузерном Web Worker рассчитываются индикаторы, исторические аналоги и воспроизводимые 100 000 путей блочного bootstrap. Это исследовательская модель, а не прогноз с гарантированной точностью, торговая рекомендация или исполнение ордеров. См. [`app/api/market/route.ts`](app/api/market/route.ts) и [`public/quantum-worker.js`](public/quantum-worker.js).
-2. **Курс по трейдингу** — существующие страницы уроков и модулей (`app/course/`, `components/`, `lib/`). Главная страница курса заменена терминалом QUANTUM MARKET ENGINE.
-3. **MIE — Market Intelligence Engine** — отдельный симулятор в автономном HTML-файле. Исходники перенесены в Git; подробности: [`mie/README.md`](mie/README.md), история: [`mie/CHANGELOG.md`](mie/CHANGELOG.md).
-4. **Vector для Android** — отдельный нативный проект Kotlin + Jetpack Compose (`android/`). Инструкция: [`android/README.md`](android/README.md).
+## Web application
 
-## Команды
+Built with Next.js 15, React 19 and TypeScript.
+
+- `/` — market overview, spot chart, cross-timeframe structure and current scenario summary.
+- `/markets` — BTC, ETH and SOL market scanner plus timestamped OHLCV candle inspector.
+- `/research` — locally computed indicators, volatility regime and past-only analogues.
+- `/simulation` — configurable bootstrap path count and horizon, outcome quantiles, threshold frequencies and JSON report export.
+- `/methodology` — data provenance, calculation definitions, model assumptions and limitations.
 
 ```bash
 npm install
-npm run dev          # сайт: http://localhost:3000
-npm run build        # продакшен-сборка
-npm test             # тесты bootstrap-анализа и ядра MIE
-npm run test:quantum # проверки воспроизводимости и статистических расчётов
-npm run test:mie     # тесты ядра MIE
+npm run dev          # http://localhost:3000
+npm run build        # production build
+npm test             # QME worker tests and MIE engine tests
+npm run test:quantum # simulation/analysis checks only
+npm run test:mie     # MIE checks only
 ```
 
-### Рыночные данные и ограничения
+## Data, calculations and limitations
 
-API сайта запрашивает публичные Binance Spot klines и дополнительно получает 24-часовую статистику и лучший bid/ask. API Binance не требует ключа для публичных запросов, но остаётся внешним источником данных и может быть недоступен в отдельных сетях. При сбое показывается архивный срез из [`android/app/src/main/assets/market/`](android/app/src/main/assets/market/) вместе с отметкой времени; отсутствующий интервал не подменяется вымышленными котировками. Обновление запрашивается автоматически раз в минуту, если вкладка активна.
+The server requests public Binance Spot klines and separately fetches the 24-hour ticker and top-of-book quotes. Requests are refreshed each minute while the client tab is active. If the exchange is unreachable, the API can fall back to bundled historical candle archives for BTC, ETH and SOL at 1m, 5m, 15m and 1h. Those results are clearly identified with the archive timestamp; 4h has no local archive. Historical snapshots do not provide current rolling volume or book quotes, so unavailable fields are left blank rather than synthesized.
 
-Bootstrap повторно выбирает последовательные блоки исторических логарифмических доходностей и показывает распределение симулированных цен. Частоты выше/ниже текущей цены описывают только результаты этих путей — это не откалиброванные вероятности будущего движения. Архивы ограничены глубиной; исторические аналоги ищутся только в прошлом и не являются независимым предсказанием. Терминал не содержит подключения брокера, ключей или исполнения сделок и не зависит от языковых моделей.
+A browser Web Worker computes EMA, RSI, MACD, return entropy, a historical four-return block bootstrap, and past-only nearest analogues from the selected OHLC data. Bootstrap outputs are conditional simulation frequencies, not calibrated probabilities or guaranteed forecasts. See the methodology screen for formulas and known omissions. The site does not use language models, broker credentials, or trade execution.
 
-MIE использует синтетические котировки и виртуальные сделки отдельно от QME; это не реальные рыночные данные и не подключение к брокерам.
+## Other repository projects
+
+- **MIE — Market Intelligence Engine:** a separate offline simulator in `public/mie/MIE.html`; source notes and tests are in [`mie/README.md`](mie/README.md) and [`mie/CHANGELOG.md`](mie/CHANGELOG.md). Its virtual prices are synthetic and separate from QME.
+- **Vector for Android:** a separate Kotlin / Jetpack Compose app in `android/`; see [`android/README.md`](android/README.md). It is not coupled to the QME web terminal.
