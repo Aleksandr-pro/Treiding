@@ -1,5 +1,5 @@
 {
-  "name": "treiding-course",
+  "name": "quantum-market-engine",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -7,18 +7,23 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node mie/tests/engine.test.mjs",
+    "test": "npm run test:quantum && npm run test:mie",
+    "test:quantum": "node --test tests/quantum-worker.test.mjs",
     "test:mie": "node mie/tests/engine.test.mjs"
   },
   "dependencies": {
-    "next": "^15.5.29",
+    "next": "^15.5.31",
     "react": "19.1.1",
-    "react-dom": "19.1.1"
+    "react-dom": "19.1.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "typescript": "^5.7.0"
+  },
+  "overrides": {
+    "postcss": "^8.5.35"
   }
 }

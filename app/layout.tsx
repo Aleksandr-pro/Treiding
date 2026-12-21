@@ -1,45 +1,32 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import { siteConfig } from "@/lib/curriculum";
 
 export const metadata: Metadata = {
   title: {
-    default: `${siteConfig.name} — курс по трейдингу от Осипова Александра`,
-    template: `%s — ${siteConfig.name}`,
+    default: "Quantum Market Engine — Quantitative Research Terminal",
+    template: "%s — Quantum Market Engine",
   },
   description:
-    "Полный курс по трейдингу от Осипова Александра: риск-менеджмент, технический анализ, торговые системы и психология. Старт с минимального депозита от $5. Сейчас бесплатно.",
+    "An independent quantitative research prototype for historical market data, technical indicators, historical analogues, and reproducible bootstrap scenario analysis. Research only; no trade execution or financial advice.",
   keywords: [
-    "курс по трейдингу",
-    "трейдинг с нуля",
-    "Осипов Александр",
-    "торговля на форекс",
-    "обучение трейдингу",
-    "депозит от 5 долларов",
+    "quantitative market research",
+    "historical market analysis",
+    "block bootstrap simulation",
+    "market data terminal",
   ],
   openGraph: {
-    title: `${siteConfig.name} — курс по трейдингу от Осипова Александра`,
+    title: "Quantum Market Engine — Quantitative Research Terminal",
     description:
-      "Полный курс: от первого $5 до устойчивой торговли. Риск-менеджмент, анализ, системы, психология.",
-    locale: "ru_RU",
+      "Explore historical market data and model-based scenario distributions. Research only; no trade execution or financial advice.",
+    locale: "en_US",
     type: "website",
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ru">
-      <body>
-        <Header />
-        <main>{children}</main>
-        <Footer />
-      </body>
+    <html lang="en">
+      <body>{children}</body>
     </html>
   );
 }

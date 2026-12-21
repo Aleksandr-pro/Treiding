@@ -1,0 +1,65 @@
+name: Vector Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - 'arena/**'
+    paths:
+      - 'android/**'
+      - '.github/workflows/vector-android.yml'
+  pull_request:
+    paths:
+      - 'android/**'
+      - '.github/workflows/vector-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  debug-apk:
+    name: Build Vector debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK 35
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(find "$SDK_ROOT" -type f -path '*/cmdline-tools/*/bin/sdkmanager' -print -quit)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "sdkmanager was not found under $SDK_ROOT" >&2
+            exit 1
+          fi
+          echo "Using $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Assemble debug APK
+        working-directory: android
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! gradle --no-daemon --console=plain --stacktrace :app:assembleDebug 2>&1 | tee build.log; then
+            details="$(grep -E '^(FAILURE:|[*] What went wrong:|Execution failed for task|e: |w: |Caused by:)|^> (Could not|Task |.*error)|^.*[.]kt:[0-9]+:' build.log | tail -n 80)"
+            if [[ -z "$details" ]]; then details="$(tail -n 40 build.log)"; fi
+            details="$(printf '%s' "$details" | tr '\n' ' ')"
+            details="${details//'%'/'%25'}"
+            details="${details//$'\r'/'%0D'}"
+            details="${details//$'\n'/'%0A'}"
+            echo "::error title=Gradle build failed::$details"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vector-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

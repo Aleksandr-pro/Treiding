@@ -1,33 +1,33 @@
-# Treiding
+# QUANTUM MARKET ENGINE
 
-В репозитории два проекта:
+QUANTUM MARKET ENGINE is the primary web application in this repository: a quantitative research terminal for public spot-market candles, descriptive technical analysis, historical analogues, and reproducible bootstrap scenario experiments. It is not a broker or trade-execution system.
 
-1. **Курс по трейдингу** — сайт на Next.js 15 / React 19 (`app/`,
-   `components/`, `lib/`): программа из 8 модулей, уроки, лид-форма.
-2. **MIE — Market Intelligence Engine** — исследовательский терминал-симулятор,
-   один автономный HTML-файл. Исходники с Google Диска перенесены в Git,
-   разработка продолжается версиями. Подробности: [`mie/README.md`](mie/README.md),
-   история: [`mie/CHANGELOG.md`](mie/CHANGELOG.md).
+## Web application
 
-## Команды
+Built with Next.js 15, React 19 and TypeScript.
+
+- `/` — market overview, spot chart, cross-timeframe structure and current scenario summary.
+- `/markets` — BTC, ETH and SOL market scanner plus timestamped OHLCV candle inspector.
+- `/research` — locally computed indicators, volatility regime and past-only analogues.
+- `/simulation` — configurable bootstrap path count and horizon, outcome quantiles, threshold frequencies and JSON report export.
+- `/methodology` — data provenance, calculation definitions, model assumptions and limitations.
 
 ```bash
 npm install
-npm run dev          # сайт: http://localhost:3000
-npm run build        # продакшен-сборка
-npm run test:mie     # тесты ядра MIE (15 проверок, нужен только Node.js)
+npm run dev          # http://localhost:3000
+npm run build        # production build
+npm test             # QME worker tests and MIE engine tests
+npm run test:quantum # simulation/analysis checks only
+npm run test:mie     # MIE checks only
 ```
 
-Терминал MIE доступен на сайте по адресу `/mie/MIE.html` и работает офлайн
-прямо из файла [`public/mie/MIE.html`](public/mie/MIE.html) — без сборки, сети
-и установки пакетов.
+## Data, calculations and limitations
 
-## Правило работы с версиями
+The server requests public Binance Spot klines and separately fetches the 24-hour ticker and top-of-book quotes. Requests are refreshed each minute while the client tab is active. If the exchange is unreachable, the API can fall back to bundled historical candle archives for BTC, ETH and SOL at 1m, 5m, 15m and 1h. Those results are clearly identified with the archive timestamp; 4h has no local archive. Historical snapshots do not provide current rolling volume or book quotes, so unavailable fields are left blank rather than synthesized.
 
-Каждая готовая версия MIE: снимок в `mie/releases/`, запись в CHANGELOG, тесты,
-коммит в рабочую ветку, pull request и merge в `main`, затем загрузка готового
-HTML в папку **MIE** на Google Диск. Полный чек-лист — в
-[`mie/README.md`](mie/README.md#цикл-релиза-выполняется-каждый-раз).
+A browser Web Worker computes EMA, RSI, MACD, return entropy, a historical four-return block bootstrap, and past-only nearest analogues from the selected OHLC data. Bootstrap outputs are conditional simulation frequencies, not calibrated probabilities or guaranteed forecasts. See the methodology screen for formulas and known omissions. The site does not use language models, broker credentials, or trade execution.
 
-MIE использует только синтетические котировки и виртуальные сделки: нет
-реальных цен, ключей, подключения к брокерам и отправки ордеров.
+## Other repository projects
+
+- **MIE — Market Intelligence Engine:** a separate offline simulator in `public/mie/MIE.html`; source notes and tests are in [`mie/README.md`](mie/README.md) and [`mie/CHANGELOG.md`](mie/CHANGELOG.md). Its virtual prices are synthetic and separate from QME.
+- **Vector for Android:** a separate Kotlin / Jetpack Compose app in `android/`; see [`android/README.md`](android/README.md). It is not coupled to the QME web terminal.

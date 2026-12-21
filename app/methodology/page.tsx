@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import TerminalShell from "@/components/TerminalShell";
+
+export const metadata: Metadata = {
+  title: "Methodology & limitations",
+  description: "Documented market data sources, indicators, resampling method, assumptions, and model limitations.",
+};
+
+function Formula({ children }: { children: React.ReactNode }) {
+  return <code className="formula-block">{children}</code>;
+}
+
+export default function MethodologyPage() {
+  return <TerminalShell active="methodology">
+    <section className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line"/>MODEL DOCUMENTATION</div><h1>Methodology <span>&amp; limitations</span></h1><p>How the feed, indicators, analogues and scenario distributions are constructed.</p></div><div className="data-stamp"><span>MODEL CLASS</span><strong>EMPIRICAL <small>RESAMPLING</small></strong><span className="stamp-source">NO LLM · NO ORDER ROUTING</span></div></section>
+
+    <section className="methodology-intro panel"><span className="method-icon">i</span><div><strong>This is a research instrument—not a forecasting service.</strong><p>Every numeric output is calculated from the selected candle history. Simulation frequencies describe generated paths under explicit assumptions. They are not calibrated real-world probabilities, investment advice, price targets, or guarantees.</p></div></section>
+
+    <div className="documentation-grid">
+      <article className="panel documentation-card"><div className="doc-number">01</div><div className="section-kicker">SOURCE &amp; QUALITY</div><h2>Market data</h2><p>The server requests public Binance Spot klines and, separately, the rolling 24-hour ticker and best bid/ask. Live responses are schema-checked and OHLC values are validated before display.</p><Formula>GET /api/v3/klines · ticker/24hr · ticker/bookTicker</Formula><p>When the exchange cannot be reached, the API may return a bundled historical candle archive. The interface labels that source and exposes the archive timestamp. Archive candles do not include verified rolling quote volume or current order-book quotes, so those fields remain blank. The 4h interval has no bundled archive.</p><ul><li>Assets: BTCUSDT, ETHUSDT, SOLUSDT</li><li>Intervals: 1m, 5m, 15m, 1h and 4h</li><li>Maximum exchange request: 1,000 candles per interval</li><li>Refresh cadence: once per minute while the browser tab is active</li></ul></article>
+
+      <article className="panel documentation-card"><div className="doc-number">02</div><div className="section-kicker">INDICATORS</div><h2>Computed series</h2><p>All technical indicators are computed locally from the closing prices in the returned candle set. They are descriptive transformations of the same input—not independent data sources.</p><div className="definition-list"><div><strong>EMA 20 / 50 / 200</strong><span>Recursive exponential moving average with α = 2 / (period + 1), seeded from the first close in the loaded series.</span></div><div><strong>RSI 14</strong><span>Rolling average gains relative to average losses over the last 14 close-to-close changes. Reference bands are descriptive, not buy/sell instructions.</span></div><div><strong>MACD 12 / 26 / 9</strong><span>Difference between fast and slow EMAs, a signal EMA of that difference, and their histogram.</span></div><div><strong>Direction entropy</strong><span>Shannon entropy of up / flat / down return bins over the recent window, normalized to the interval [0, 1].</span></div><div><strong>Realized volatility</strong><span>Sample standard deviation of recent log returns scaled by the square root of the selected forward horizon.</span></div></div></article>
+
+      <article className="panel documentation-card"><div className="doc-number">03</div><div className="section-kicker">SCENARIO ENGINE</div><h2>Historical block bootstrap</h2><p>The browser Web Worker calculates each scenario from the selected candles without a language model or remote inference service.</p><Formula>rₜ = ln(Cₜ / Cₜ₋₁)<br/>C*ₖ = C*ₖ₋₁ · exp(rⱼₖ)<br/>jₖ = random historical block start</Formula><p>For each path, the engine randomly samples contiguous four-return blocks with replacement until the selected horizon is reached. It repeats the process for 10,000, 50,000 or 100,000 paths. The seed is derived from the latest candle timestamp and rounded close; identical candles and parameters yield identical paths.</p><p>Displayed quantiles are empirical quantiles of the simulated terminal prices. Up/down frequency counts simulated endpoints above/below the current close. Threshold rows also compare terminal prices only—they are <strong>not</strong> intrapath barrier-touch probabilities.</p></article>
+
+      <article className="panel documentation-card"><div className="doc-number">04</div><div className="section-kicker">PATTERN SEARCH</div><h2>Historical analogues</h2><p>The latest 20 log-return sequence is standardized and compared with earlier 20-return windows using normalized RMSE. The engine chooses up to 20 nearest, non-overlapping matches and reports their forward outcome over the selected horizon.</p><Formula>RMSE(x, y) = √(Σ(z(xᵢ) − z(yᵢ))² / n)</Formula><p>Candidate windows are excluded if their forward outcome would overlap the current pattern. This is a descriptive nearest-neighbour comparison, not a trained model. Analogue outcomes can be heavily dependent, regime-specific and selected after the fact.</p></article>
+    </div>
+
+    <section className="panel limitations-panel"><div className="section-kicker">IMPORTANT LIMITATIONS</div><h2>What this engine does not model</h2><div className="limitations-grid"><span>Fees, slippage or market impact</span><span>Order-book depth or execution risk</span><span>Regime changes and structural breaks</span><span>Cross-asset or macroeconomic dependencies</span><span>Calibration against out-of-sample events</span><span>Guaranteed accuracy or investment suitability</span></div><p>Historical resampling assumes that the past return distribution is informative about the scenarios worth exploring. That assumption may fail abruptly. The output should not be used as a sole basis for financial decisions.</p></section>
+  </TerminalShell>;
+}
